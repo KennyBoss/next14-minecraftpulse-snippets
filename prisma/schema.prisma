@@ -1,0 +1,27 @@
+// prisma/schema.prisma
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+generator client { provider = "prisma-client-js" }
+
+model Server {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  ip        String
+  port      Int
+  version   String
+  votes     Int      @default(0)
+  createdAt DateTime @default(now())
+  Vote      Vote[]
+  @@index([version])
+  @@index([votes, createdAt(sort: Desc)])
+}
+
+model Vote {
+  id       Int    @id @default(autoincrement())
+  serverId Int
+  ip       String
+  day      Date
+  Server   Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  @@unique([serverId, ip, day])
+  @@index([day])
+}
